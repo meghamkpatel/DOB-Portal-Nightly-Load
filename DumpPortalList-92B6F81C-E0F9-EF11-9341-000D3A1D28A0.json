@@ -1,0 +1,228 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_excelonlinebusiness": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "its3p_sharedexcelonlinebusiness_2e19e"
+        },
+        "api": {
+          "name": "shared_excelonlinebusiness"
+        }
+      },
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedsharepointonline_eef9c"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "staticResults": {
+        "Add_items0": {
+          "status": "Succeeded"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "eaeb8d2c-1add-444f-846e-4c4c7da65e11"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "List_rows_present_in_a_table": {
+          "runAfter": {},
+          "metadata": {
+            "015EZ7FWYLVA43NVCTXRH23OIDVCAGPLXF": "/NY Safety Inspections Coordination.xlsx",
+            "operationMetadataId": "9eb8dc04-3f0b-4f06-8229-856e22143944",
+            "tableId": "{35290BD8-60E1-4E3F-9C42-9F5CB2932EEE}"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_excelonlinebusiness",
+              "operationId": "GetItems",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness"
+            },
+            "parameters": {
+              "source": "sites/<DOMAIN>.sharepoint.com,6192e4cd-5968-4d9b-aa86-c790db88f8b8,b2f3e8d7-f05b-4582-b00e-44d3403bca2f",
+              "drive": "b!zeSSYWhZm02qhseQ24j4uNfo87Jb8IJFsA5E00A7yi-OO_npqHTeR65G8uGp05e2",
+              "file": "015EZ7FWYLVA43NVCTXRH23OIDVCAGPLXF",
+              "table": "{35290BD8-60E1-4E3F-9C42-9F5CB2932EEE}"
+            },
+            "authentication": {
+              "type": "Raw",
+              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+            }
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 10000
+            }
+          }
+        },
+        "Apply_to_each": {
+          "foreach": "@outputs('List_rows_present_in_a_table')?['body/value']",
+          "actions": {
+            "Add_items": {
+              "runAfter": {},
+              "metadata": {
+                "flowSystemMetadata": {
+                  "portalOperationIconOverride": "https://conn-afd-prod-endpoint-bmc9bqahasf3grgk.b01.azurefd.net/releases/v1.0.1723/1.0.1723.3986/sharepointonline/icon.png",
+                  "portalOperationBrandColorOverride": "#036C70",
+                  "portalOperationId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline/apiOperations/PostItem"
+                },
+                "operationMetadataId": "d2e49dda-dba2-4f83-851f-babbae85c472"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PostItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "https://<DOMAIN>.sharepoint.com/sites/Safety",
+                  "table": "24ab51ac-e14c-4d95-86e0-3d37d17b4de6",
+                  "item/Title": "@items('Apply_to_each')?['Tracking Number']",
+                  "item/field_0": "@items('Apply_to_each')?['Actions']",
+                  "item/field_1": "@items('Apply_to_each')?['Filing Actions']",
+                  "item/field_3": "@items('Apply_to_each')?['Device ID']",
+                  "item/field_4": "@items('Apply_to_each')?['Device Type']",
+                  "item/field_5": "@items('Apply_to_each')?['BIN']",
+                  "item/field_6": "@items('Apply_to_each')?['Address']",
+                  "item/field_7": "@items('Apply_to_each')?['Borough']",
+                  "item/field_8": "@items('Apply_to_each')?['Inspection Type']",
+                  "item/field_9": "@items('Apply_to_each')?['Notification Status']",
+                  "item/field_10": "@item()?['Performing Agency Director~1 Co-Director']",
+                  "item/field_11": "@items('Apply_to_each')?['Witnessing Agency Director~1Co-Director']",
+                  "item/field_12": "@if(not(empty(items('Apply_to_each')?['Submission Date'])), addDays('1899-12-31', int(items('Apply_to_each')?['Submission Date']), 'yyyy-MM-dd'), null)",
+                  "item/field_13": "@if(not(empty(items('Apply_to_each')?['Inspection~1Test Date'])), addDays('1899-12-31', int(items('Apply_to_each')?['Inspection~1Test Date']), 'yyyy-MM-dd'), null)",
+                  "item/field_14": "@items('Apply_to_each')?['Start Time']",
+                  "item/field_15": "@items('Apply_to_each')?['Device Location']",
+                  "item/field_16": "@if(not(empty(items('Apply_to_each')?['Filing Due'])), addDays('1899-12-31', int(items('Apply_to_each')?['Filing Due']), 'yyyy-MM-dd'), null)",
+                  "item/field_17": "@if(not(empty(items('Apply_to_each')?['Modifed Date DB'])), addDays('1899-12-31', int(items('Apply_to_each')?['Modifed Date DB']), 'yyyy-MM-dd'), null)",
+                  "item/field_18": "@if(not(empty(items('Apply_to_each')?['Created Date DB'])), addDays('1899-12-31', int(items('Apply_to_each')?['Created Date DB']), 'yyyy-MM-dd'), null)",
+                  "item/field_19": "@items('Apply_to_each')?['Category']",
+                  "item/field_20": "@items('Apply_to_each')?['Status']",
+                  "item/field_21": "@items('Apply_to_each')?['Attestations']",
+                  "item/field_22": "@items('Apply_to_each')?['Group Number']",
+                  "item/field_23": "@items('Apply_to_each')?['Compliance Report Status']",
+                  "item/field_24": "@items('Apply_to_each')?['Perf-Insp Attest']",
+                  "item/field_25": "@items('Apply_to_each')?['Perf-Dir Attest']",
+                  "item/field_26": "@items('Apply_to_each')?['Owner Attest']",
+                  "item/field_27": "@items('Apply_to_each')?['Wit-Dir Attest']",
+                  "item/field_28": "@items('Apply_to_each')?['Wit-Insp Attest']",
+                  "item/field_29": "@items('Apply_to_each')?['Owner~1Owner Representative']",
+                  "item/field_30": "@items('Apply_to_each')?['Performing Agency Director~1 Co-Director']",
+                  "item/field_31": "@items('Apply_to_each')?['Performing Agency Inspector']",
+                  "item/field_32": "@items('Apply_to_each')?['Witnessing Agency Inspector']",
+                  "item/field_33": "@if(not(empty(items('Apply_to_each')?['Related Cycle End Date'])), addDays('1899-12-31', int(items('Apply_to_each')?['Related Cycle End Date']), 'yyyy-MM-dd'), null)",
+                  "item/field_35": "@items('Apply_to_each')?['Defects Exist']",
+                  "item/field_36": "@if(empty(items('Apply_to_each')?['Filing Fee']), null, float(items('Apply_to_each')?['Filing Fee']))",
+                  "item/field_37": "@if(not(empty(items('Apply_to_each')?['Filed Date'])), addDays('1899-12-31', int(items('Apply_to_each')?['Filed Date']), 'yyyy-MM-dd'), null)",
+                  "item/field_38": "@if(not(empty(items('Apply_to_each')?['Corrections Deadline'])), addDays('1899-12-31', int(items('Apply_to_each')?['Corrections Deadline']), 'yyyy-MM-dd'), null)",
+                  "item/field_39": "@items('Apply_to_each')?['Payment Status']",
+                  "item/field_40": "@if(empty(items('Apply_to_each')?['Late Filing Penalty']), null, float(items('Apply_to_each')?['Late Filing Penalty']))",
+                  "item/field_41": "@if(empty(items('Apply_to_each')?['Amount Due']), null, float(items('Apply_to_each')?['Amount Due']))",
+                  "item/field_42": "@if(empty(items('Apply_to_each')?['Amount Paid']), null, float(items('Apply_to_each')?['Amount Paid']))",
+                  "item/field_43": "@items('Apply_to_each')?['Payment Method']",
+                  "item/field_44": "@if(not(empty(items('Apply_to_each')?['Payment Transaction Date'])), addDays('1899-12-31', int(items('Apply_to_each')?['Payment Transaction Date']), 'yyyy-MM-dd'), null)",
+                  "item/field_45": "@items('Apply_to_each')?['Agcy Insp Attest']",
+                  "item/field_46": "@items('Apply_to_each')?['Agcy Dir Attest']",
+                  "item/field_47": "@items('Apply_to_each')?['Approved Agency Director~1Co-Director']",
+                  "item/field_48": "@items('Apply_to_each')?['Approved Agency Inspector']",
+                  "item/field_49": "@if(not(empty(items('Apply_to_each')?['AOC Inspection Date'])), addDays('1899-12-31', int(items('Apply_to_each')?['AOC Inspection Date']), 'yyyy-MM-dd'), null)",
+                  "item/field_50": "@if(not(empty(items('Apply_to_each')?['Last Day To File This Report'])), addDays('1899-12-31', int(items('Apply_to_each')?['Last Day To File This Report']), 'yyyy-MM-dd'), null)",
+                  "item/field_51": "@if(not(empty(items('Apply_to_each')?['Initial Inspection~1Test Date'])), addDays('1899-12-31', int(items('Apply_to_each')?['Initial Inspection~1Test Date']), 'yyyy-MM-dd'), null)",
+                  "item/field_52": "@items('Apply_to_each')?['Initial Inspection~1Test Report']",
+                  "item/field_53": "@items('Apply_to_each')?['Extension Request Status']",
+                  "item/field_54": "@items('Apply_to_each')?['Applicant']"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              },
+              "runtimeConfiguration": {
+                "staticResult": {
+                  "staticResultOptions": "Disabled",
+                  "name": "Add_items0"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "List_rows_present_in_a_table": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "a5a21d26-e0eb-45a3-b4a5-8ff8a22a6809"
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 50
+            }
+          }
+        },
+        "Respond_to_a_Power_App_or_flow": {
+          "runAfter": {
+            "Apply_to_each": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "fbbafb97-df6c-4f85-bcee-a9997e5bd8ff"
+          },
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "success": "Success"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "title": "Success",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

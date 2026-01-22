@@ -1,0 +1,187 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_uiflow": {
+        "api": {
+          "name": "shared_uiflow"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "its3p_shareduiflow_59f95"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_sharepointonline": {
+        "api": {
+          "name": "shared_sharepointonline"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "its3p_sharedsharepointonline_92b15"
+        },
+        "runtimeSource": "invoker"
+      },
+      "shared_excelonlinebusiness": {
+        "api": {
+          "name": "shared_excelonlinebusiness"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "its3p_sharedexcelonlinebusiness_2e19e"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "undefined",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "staticResults": {
+        "Run_a_flow_built_with_Power_Automate_for_desktop0": {
+          "status": "Succeeded",
+          "outputs": {
+            "statusCode": "OK",
+            "headers": {}
+          }
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "Run_a_flow_built_with_Power_Automate_for_desktop": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "uiFlowId": "38de721f-9464-4a82-90ab-c1e75baab622",
+              "runMode": "unattended",
+              "runPriority": "high"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_uiflow",
+              "operationId": "RunUIFlow_V2",
+              "connectionName": "shared_uiflow"
+            }
+          },
+          "runAfter": {},
+          "runtimeConfiguration": {
+            "staticResult": {
+              "staticResultOptions": "Enabled",
+              "name": "Run_a_flow_built_with_Power_Automate_for_desktop0"
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "0552e20c-6e6e-4147-bb8d-6689a2cda3e0"
+          }
+        },
+        "List_folder": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://<DOMAIN>.sharepoint.com/sites/Safety",
+              "id": "%252fShared%2bDocuments%252fDOB%2bPortal%2bDownloads"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "operationId": "ListFolder",
+              "connectionName": "shared_sharepointonline"
+            }
+          },
+          "runAfter": {
+            "Run_a_flow_built_with_Power_Automate_for_desktop": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "%252fShared%2bDocuments%252fDOB%2bPortal%2bDownloads": "/Shared Documents/DOB Portal Downloads",
+            "operationMetadataId": "3d284489-8ff3-4183-aab9-b100e7823ed6"
+          }
+        },
+        "Copy_Data_To_Main_Excel_Sheet": {
+          "type": "Foreach",
+          "foreach": "@body('List_folder')",
+          "actions": {
+            "Run_script": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "source": "sites/<DOMAIN>.sharepoint.com,6192e4cd-5968-4d9b-aa86-c790db88f8b8,b2f3e8d7-f05b-4582-b00e-44d3403bca2f",
+                  "drive": "b!zeSSYWhZm02qhseQ24j4uNfo87Jb8IJFsA5E00A7yi-OO_npqHTeR65G8uGp05e2",
+                  "file": "@item()?['Id']",
+                  "scriptId": "ms-officescript%3A%2F%2Fonedrive_business_itemlink%2F01TP6MDAIJTQW6WRA72RD37HBEFUOJEN3L",
+                  "ScriptParameters/sheetName": "@split(item()?['Name'], '.')[0]"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+                  "operationId": "RunScriptProd",
+                  "connectionName": "shared_excelonlinebusiness"
+                }
+              },
+              "metadata": {
+                "015EZ7FW7K5OX7RRGNG5HJCK6YEU4LABQ6": "/NY Safety Inspections.xlsx",
+                "tableId": null,
+                "operationMetadataId": "09dfe6c3-45c0-42e2-9d62-b4b65e65b934"
+              }
+            },
+            "Run_script_1": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "source": "sites/<DOMAIN>.sharepoint.com,6192e4cd-5968-4d9b-aa86-c790db88f8b8,b2f3e8d7-f05b-4582-b00e-44d3403bca2f",
+                  "drive": "b!zeSSYWhZm02qhseQ24j4uNfo87Jb8IJFsA5E00A7yi-OO_npqHTeR65G8uGp05e2",
+                  "file": "015EZ7FW2J2BPD7KTSCFEYE65B2A2PWKQR",
+                  "scriptId": "ms-officescript%3A%2F%2Fonedrive_business_itemlink%2F01TP6MDANUABYUCPUMHJDIM4QDO3VFKDZT",
+                  "ScriptParameters/csvContent": "@outputs('Run_script')?['body/result']",
+                  "ScriptParameters/newSheetName": "@split(item()?['Name'], '.')[0]"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+                  "operationId": "RunScriptProd",
+                  "connectionName": "shared_excelonlinebusiness"
+                }
+              },
+              "runAfter": {
+                "Run_script": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "015EZ7FW7K5OX7RRGNG5HJCK6YEU4LABQ6": "/NY Safety Inspections.xlsx",
+                "tableId": null,
+                "operationMetadataId": "860dfaf4-1bb0-4f8f-b4f4-1b4feec9bc4b",
+                "015EZ7FWYLVA43NVCTXRH23OIDVCAGPLXF": "/NY Safety Inspections Coordination.xlsx",
+                "015EZ7FW2J2BPD7KTSCFEYE65B2A2PWKQR": "/2026 NY Safety Inspections Coordination.xlsx"
+              }
+            }
+          },
+          "runAfter": {
+            "List_folder": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "c0aa96a1-d907-4425-b2da-f9f8a8fe5610"
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

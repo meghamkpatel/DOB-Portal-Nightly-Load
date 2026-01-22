@@ -1,0 +1,325 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "its3p_sharedsharepointonline_92b15"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_excelonlinebusiness": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "its3p_sharedexcelonlinebusiness_47185"
+        },
+        "api": {
+          "name": "shared_excelonlinebusiness"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "staticResults": {
+        "Run_script0": {
+          "status": "Succeeded",
+          "outputs": {
+            "statusCode": "OK",
+            "headers": {}
+          }
+        },
+        "Run_script_20": {
+          "status": "Succeeded",
+          "outputs": {
+            "statusCode": "OK",
+            "headers": {}
+          }
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "478d60be-1648-4a24-b232-bf2e1603d988"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "List_folder-copy": {
+          "runAfter": {},
+          "metadata": {
+            "%252fShared%2bDocuments%252fDOB%2bPortal%2bDownloads": "/Shared Documents/DOB Portal Downloads",
+            "operationMetadataId": "3d284489-8ff3-4183-aab9-b100e7823ed6"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "ListFolder",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "https://<DOMAIN>.sharepoint.com/sites/Safety",
+              "id": "%252fShared%2bDocuments%252fDOB%2bPortal%2bDownloads"
+            },
+            "authentication": {
+              "type": "Raw",
+              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+            }
+          }
+        },
+        "Move_and_Format_Data-copy": {
+          "foreach": "@body('List_folder-copy')",
+          "actions": {
+            "Run_script": {
+              "runAfter": {},
+              "metadata": {
+                "015EZ7FW7K5OX7RRGNG5HJCK6YEU4LABQ6": "/NY Safety Inspections.xlsx",
+                "tableId": null,
+                "operationMetadataId": "09dfe6c3-45c0-42e2-9d62-b4b65e65b934"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_excelonlinebusiness",
+                  "operationId": "RunScriptProd",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness"
+                },
+                "parameters": {
+                  "source": "sites/<DOMAIN>.sharepoint.com,6192e4cd-5968-4d9b-aa86-c790db88f8b8,b2f3e8d7-f05b-4582-b00e-44d3403bca2f",
+                  "drive": "b!zeSSYWhZm02qhseQ24j4uNfo87Jb8IJFsA5E00A7yi-OO_npqHTeR65G8uGp05e2",
+                  "file": "@item()?['Id']",
+                  "scriptId": "ms-officescript%3A%2F%2Fonedrive_business_itemlink%2F01TP6MDAIJTQW6WRA72RD37HBEFUOJEN3L",
+                  "ScriptParameters/sheetName": "@split(item()?['Name'], '.')[0]"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              },
+              "runtimeConfiguration": {
+                "staticResult": {
+                  "staticResultOptions": "Disabled",
+                  "name": "Run_script0"
+                }
+              }
+            },
+            "Run_script_1": {
+              "runAfter": {
+                "Run_script": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "015EZ7FW7K5OX7RRGNG5HJCK6YEU4LABQ6": "/NY Safety Inspections.xlsx",
+                "tableId": null,
+                "operationMetadataId": "860dfaf4-1bb0-4f8f-b4f4-1b4feec9bc4b",
+                "015EZ7FWYLVA43NVCTXRH23OIDVCAGPLXF": "/NY Safety Inspections Coordination.xlsx"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_excelonlinebusiness",
+                  "operationId": "RunScriptProd",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness"
+                },
+                "parameters": {
+                  "source": "sites/<DOMAIN>.sharepoint.com,6192e4cd-5968-4d9b-aa86-c790db88f8b8,b2f3e8d7-f05b-4582-b00e-44d3403bca2f",
+                  "drive": "b!zeSSYWhZm02qhseQ24j4uNfo87Jb8IJFsA5E00A7yi-OO_npqHTeR65G8uGp05e2",
+                  "file": "015EZ7FWYLVA43NVCTXRH23OIDVCAGPLXF",
+                  "scriptId": "ms-officescript%3A%2F%2Fonedrive_business_itemlink%2F01TP6MDAMRTUQEKPAIYJC2PF5IW53ZGIGF",
+                  "ScriptParameters/csvContent": "@outputs('Run_script')?['body/result']",
+                  "ScriptParameters/sheetName": "@split(item()?['Name'], '.')[0]"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "Run_script_4": {
+              "runAfter": {
+                "Run_script_1": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "015EZ7FW7K5OX7RRGNG5HJCK6YEU4LABQ6": "/NY Safety Inspections.xlsx",
+                "tableId": null,
+                "operationMetadataId": "860dfaf4-1bb0-4f8f-b4f4-1b4feec9bc4b",
+                "015EZ7FWYLVA43NVCTXRH23OIDVCAGPLXF": "/NY Safety Inspections Coordination.xlsx",
+                "015EZ7FW2J2BPD7KTSCFEYE65B2A2PWKQR": "/2026 NY Safety Inspections Coordination.xlsx"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_excelonlinebusiness",
+                  "operationId": "RunScriptProd",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness"
+                },
+                "parameters": {
+                  "source": "sites/<DOMAIN>.sharepoint.com,6192e4cd-5968-4d9b-aa86-c790db88f8b8,b2f3e8d7-f05b-4582-b00e-44d3403bca2f",
+                  "drive": "b!zeSSYWhZm02qhseQ24j4uNfo87Jb8IJFsA5E00A7yi-OO_npqHTeR65G8uGp05e2",
+                  "file": "015EZ7FW2J2BPD7KTSCFEYE65B2A2PWKQR",
+                  "scriptId": "ms-officescript%3A%2F%2Fonedrive_business_itemlink%2F01TP6MDAMRTUQEKPAIYJC2PF5IW53ZGIGF",
+                  "ScriptParameters/csvContent": "@outputs('Run_script')?['body/result']",
+                  "ScriptParameters/sheetName": "@split(item()?['Name'], '.')[0]"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Apply_to_each": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "c0aa96a1-d907-4425-b2da-f9f8a8fe5610"
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "Respond_to_a_Power_App_or_flow": {
+          "runAfter": {
+            "Move_and_Format_Data-copy": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "5330cca9-5b3f-47b2-bac8-826bd794f8b3"
+          },
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "success": "Success"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "title": "Success",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "Apply_to_each": {
+          "foreach": "@body('List_folder-copy')",
+          "actions": {
+            "Run_script_2": {
+              "runAfter": {},
+              "metadata": {
+                "015EZ7FW7K5OX7RRGNG5HJCK6YEU4LABQ6": "/NY Safety Inspections.xlsx",
+                "tableId": null,
+                "operationMetadataId": "3725f80f-de09-4082-a6e4-8a1cb6730414",
+                "015EZ7FWYLVA43NVCTXRH23OIDVCAGPLXF": "/NY Safety Inspections Coordination.xlsx"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_excelonlinebusiness",
+                  "operationId": "RunScriptProd",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness"
+                },
+                "parameters": {
+                  "source": "sites/<DOMAIN>.sharepoint.com,6192e4cd-5968-4d9b-aa86-c790db88f8b8,b2f3e8d7-f05b-4582-b00e-44d3403bca2f",
+                  "drive": "b!zeSSYWhZm02qhseQ24j4uNfo87Jb8IJFsA5E00A7yi-OO_npqHTeR65G8uGp05e2",
+                  "file": "015EZ7FWYLVA43NVCTXRH23OIDVCAGPLXF",
+                  "scriptId": "ms-officescript%3A%2F%2Fonedrive_business_itemlink%2F01TP6MDAI2Y7O3JWSXZRDIYDCFZ66ZHKOX",
+                  "ScriptParameters/sheetName": "@split(item()?['Name'], '.')[0]"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              },
+              "runtimeConfiguration": {
+                "staticResult": {
+                  "staticResultOptions": "Disabled",
+                  "name": "Run_script_20"
+                }
+              }
+            },
+            "Run_script_3": {
+              "runAfter": {
+                "Run_script_2": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "015EZ7FW2J2BPD7KTSCFEYE65B2A2PWKQR": "/2026 NY Safety Inspections Coordination.xlsx",
+                "operationMetadataId": "c7158562-ee08-44df-a2c0-ec8092bc42a6",
+                "tableId": null
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_excelonlinebusiness",
+                  "operationId": "RunScriptProd",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness"
+                },
+                "parameters": {
+                  "source": "groups/c87031d9-f06e-4a99-ad07-313c2ad791f0",
+                  "drive": "b!zeSSYWhZm02qhseQ24j4uNfo87Jb8IJFsA5E00A7yi-OO_npqHTeR65G8uGp05e2",
+                  "file": "015EZ7FW2J2BPD7KTSCFEYE65B2A2PWKQR",
+                  "scriptId": "ms-officescript%3A%2F%2Fonedrive_business_itemlink%2F01TP6MDAI2Y7O3JWSXZRDIYDCFZ66ZHKOX",
+                  "ScriptParameters/sheetName": "@split(item()?['Name'], '.')[0]"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "List_folder-copy": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4b537336-d720-4299-a4f9-7d69ebcb084d"
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,317 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_teams-1": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedteams_0ba76"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "its3p_sharedteams_e7e8f"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      },
+      "shared_uiflow_1": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "its3p_shareduiflow_10848"
+        },
+        "api": {
+          "name": "shared_uiflow"
+        }
+      },
+      "shared_excelonlinebusiness_2": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "its3p_sharedexcelonlinebusiness_47185"
+        },
+        "api": {
+          "name": "shared_excelonlinebusiness"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "staticResults": {
+        "Run_a_flow_built_with_Power_Automate_for_desktop0": {
+          "status": "Succeeded",
+          "outputs": {
+            "statusCode": "OK",
+            "headers": {}
+          }
+        },
+        "Run_a_flow_built_with_Power_Automate_for_desktop_21": {
+          "status": "Succeeded",
+          "outputs": {
+            "statusCode": "OK",
+            "headers": {}
+          }
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "Eastern Standard Time",
+            "schedule": {
+              "hours": [
+                "1"
+              ]
+            }
+          },
+          "evaluatedRecurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "Eastern Standard Time",
+            "schedule": {
+              "hours": [
+                "1"
+              ]
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "c72f668d-4a08-4383-ae7d-62f938a4d678"
+          },
+          "type": "Recurrence"
+        }
+      },
+      "actions": {
+        "Post_message_in_a_chat_or_channel": {
+          "runAfter": {
+            "Scope": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b92b5597-325f-46b6-abd8-4fe36a33d8a5"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_teams-1",
+              "operationId": "PostMessageToConversation",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+            },
+            "parameters": {
+              "poster": "Flow bot",
+              "location": "Chat with Flow bot",
+              "body/recipient": "<EMAIL>",
+              "body/messageBody": "<p>DOB NOW Portal Data Updated Successfully 🎉🎉</p>"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Post_message_in_a_chat_or_channel_2": {
+          "runAfter": {
+            "Scope": [
+              "Failed"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "13a9de6a-2586-45f9-add0-5bb6e558297c"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_teams",
+              "operationId": "PostMessageToConversation",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+            },
+            "parameters": {
+              "poster": "Flow bot",
+              "location": "Chat with Flow bot",
+              "body/recipient": "<EMAIL>",
+              "body/messageBody": "<p>DOB NOW Portal Data Update Failed</p>"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Scope": {
+          "actions": {
+            "Run_a_flow_built_with_Power_Automate_for_desktop": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "600ddbcd-c8d3-47d5-86d7-ca2f6374833e"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_uiflow_1",
+                  "operationId": "RunUIFlow_V2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_uiflow"
+                },
+                "parameters": {
+                  "uiFlowId": "38de721f-9464-4a82-90ab-c1e75baab622",
+                  "runMode": "unattended",
+                  "runPriority": "high"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "staticResult": {
+                  "staticResultOptions": "Disabled",
+                  "name": "Run_a_flow_built_with_Power_Automate_for_desktop0"
+                }
+              }
+            },
+            "Run_a_flow_built_with_Power_Automate_for_desktop_2": {
+              "runAfter": {
+                "Run_a_flow_built_with_Power_Automate_for_desktop": [
+                  "Failed"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "5452ef22-53a5-4f60-b458-16ab06e7efb2"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_uiflow_1",
+                  "operationId": "RunUIFlow_V2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_uiflow"
+                },
+                "parameters": {
+                  "uiFlowId": "38de721f-9464-4a82-90ab-c1e75baab622",
+                  "runMode": "unattended"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "staticResult": {
+                  "staticResultOptions": "Disabled",
+                  "name": "Run_a_flow_built_with_Power_Automate_for_desktop_21"
+                }
+              }
+            },
+            "Update_Excel_Data": {
+              "runAfter": {
+                "Run_a_flow_built_with_Power_Automate_for_desktop_2": [
+                  "Succeeded",
+                  "Skipped"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "fbd216cb-8a7c-4bd0-b57e-8bd93acc22bb"
+              },
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "7871057b-def9-ef11-9341-000d3a1d28a0"
+                }
+              }
+            },
+            "Run_script": {
+              "runAfter": {
+                "Update_Excel_Data": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "015EZ7FWYLVA43NVCTXRH23OIDVCAGPLXF": "/NY Safety Inspections Coordination.xlsx",
+                "tableId": null,
+                "operationMetadataId": "45c0c9df-0979-4e11-b319-0b88a1a7fbe3"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_excelonlinebusiness_2",
+                  "operationId": "RunScriptProd",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness"
+                },
+                "parameters": {
+                  "source": "sites/<DOMAIN>.sharepoint.com,6192e4cd-5968-4d9b-aa86-c790db88f8b8,b2f3e8d7-f05b-4582-b00e-44d3403bca2f",
+                  "drive": "b!zeSSYWhZm02qhseQ24j4uNfo87Jb8IJFsA5E00A7yi-OO_npqHTeR65G8uGp05e2",
+                  "file": "015EZ7FWYLVA43NVCTXRH23OIDVCAGPLXF",
+                  "scriptId": "ms-officescript%3A%2F%2Fonedrive_business_itemlink%2F01TP6MDAOVWTD5JETRH5B32T3G6TVOV2VU"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Delete_Sharepoint_Items": {
+              "runAfter": {
+                "Run_script": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "dc7a36c4-ab11-41a1-847c-de2e6d6bcc2a"
+              },
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "98480a31-dff9-ef11-9341-000d3a1d28a0"
+                }
+              }
+            },
+            "Add_Sharepoint_Items": {
+              "runAfter": {
+                "Delete_Sharepoint_Items": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "f9aab10b-8e9c-452f-b2f5-5d612e4ae1b3"
+              },
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "92b6f81c-e0f9-ef11-9341-000d3a1d28a0"
+                }
+              }
+            },
+            "Run_a_flow_built_with_Power_Automate_for_desktop_3": {
+              "runAfter": {
+                "Run_script": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "2faa7fc0-0547-4493-a898-eb1c6b675c12"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_uiflow_1",
+                  "operationId": "RunUIFlow_V2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_uiflow"
+                },
+                "parameters": {
+                  "uiFlowId": "20a788da-4e09-45d0-aa9f-e648bd1a1744",
+                  "runMode": "unattended"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "99d925e5-fdfd-472a-9247-4593327af2c0"
+          },
+          "type": "Scope"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}
